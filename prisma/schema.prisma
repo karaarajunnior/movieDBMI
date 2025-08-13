@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model movie {
+  id               Int      @id @default(autoincrement())
+  tmdbId           Int      @unique
+  title            String
+  originalTitle    String
+  originalLanguage String
+  overview         String
+  posterPath       String
+  backdropPath     String
+  releaseDate      DateTime
+  popularity       Float
+  voteAverage      Float
+  voteCount        Int
+  genreIds         String // stored as JSON string
+  adult            Boolean
+  video            Boolean
+}
+
+model popular_movies {
+  id               Int      @id @default(autoincrement())
+  tmdbId           Int      @unique @map("tmdb_id")
+  title            String   @db.VarChar(255)
+  originalTitle    String   @map("original_title") @db.VarChar(255)
+  overview         String?  @db.Text
+  releaseDate      String?  @map("release_date") @db.VarChar(20)
+  posterPath       String?  @map("poster_path") @db.VarChar(255)
+  backdropPath     String?  @map("backdrop_path") @db.VarChar(255)
+  popularity       Float?
+  voteAverage      Float?   @map("vote_average")
+  voteCount        Int?     @map("vote_count")
+  adult            Boolean  @default(false)
+  originalLanguage String?  @map("original_language") @db.VarChar(10)
+  video            Boolean  @default(false)
+  genreIds         String?  @map("genre_ids") @db.Text // Store as JSON string
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+}
+
+model user {
+  id       Int    @id @default(autoincrement())
+  username String
+  password String
+  Email    String @map("email")
+  role     role?  @default(basic)
+}
+
+enum type {
+  upcoming
+  toprated
+  popular
+  nowplaying
+}
+
+enum role {
+  basic
+  admin
+  manager
+}
